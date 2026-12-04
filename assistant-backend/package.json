@@ -1,0 +1,9 @@
+{
+  "name": "madagestion-assistant-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Point d'acces sans etat entre MadaGestion et Gemini (aucune donnee conservee).",
+  "main": "index.js",
+  "scripts": { "start": "node index.js", "check": "node --check index.js" },
+  "engines": { "node": ">=18" }
+}
