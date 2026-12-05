@@ -9,9 +9,9 @@ package mg.madagestion.domain.assistant
  */
 object AssistantConfig {
     /** Adresse HTTPS du point d'accès (voir assistant-backend/). Exemple : https://assistant-xxxx.a.run.app/ask */
-    const val ENDPOINT_URL = ""
+    const val ENDPOINT_URL = "https://ai-addin.onrender.com/ask"
 
-    const val APP_KEY = ""
+    const val APP_KEY = "c554902d07d8778adbbf046bfc1c670d199ff3ee23e35c94"
 
     /** Nombre maximal d'échanges précédents renvoyés avec la question. */
     const val MAX_HISTORY = 6
