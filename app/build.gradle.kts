@@ -29,7 +29,23 @@ android {
         }
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    // Publicité : identifiants de TEST pour les versions de test (debug) afin de ne jamais cliquer sur de vraies pubs ;
+    // vrais identifiants AdMob uniquement pour la version publiée (release).
+    buildTypes {
+        debug {
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
+        }
+        release {
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-4462380778456522~9509677903"
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-4462380778456522/6456973307\"")
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -11,10 +11,10 @@
         android:label="MadaGestion"
         android:theme="@style/Theme.MadaGestion"
         android:supportsRtl="true">
-        <!-- Identifiant d'application AdMob de TEST (Google). À remplacer par le vrai avant publication. -->
+        <!-- Identifiant d'application AdMob : test en debug, réel en release (voir app/build.gradle.kts). -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="${admobAppId}" />
 
         <!-- Firebase Analytics et AdMob déclarent tous deux ce réglage : on garde celui d'AdMob. -->
         <property
