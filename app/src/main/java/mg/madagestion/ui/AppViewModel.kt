@@ -44,6 +44,8 @@ import mg.madagestion.data.model.StockMovement
 import mg.madagestion.data.model.ThirdParty
 import mg.madagestion.domain.accounting.Accounting
 import mg.madagestion.domain.assistant.AssistantService
+import mg.madagestion.domain.update.UpdateChecker
+import mg.madagestion.domain.update.UpdateInfo
 import mg.madagestion.domain.accounting.Bootstrap
 import mg.madagestion.domain.accounting.MappingKey
 import mg.madagestion.domain.accounting.OpeningBalanceService
@@ -78,6 +80,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Assistant Gemini : lecture seule, facultatif, nécessite Internet. N'écrit jamais dans la base. */
     val assistant = AssistantService(app, db, reports, partyAccounts, controls)
+
+    private val updateChecker = UpdateChecker(app)
+
+    /** Version plus récente disponible sur GitHub, ou null. */
+    val updateInfo = kotlinx.coroutines.flow.MutableStateFlow<UpdateInfo?>(updateChecker.cached())
+
+    /** Vérifie les mises à jour : automatiquement au plus toutes les 12 h, ou à la demande ([manual]). */
+    fun checkForUpdate(manual: Boolean) {
+        if (!manual && !updateChecker.isDue()) return
+        viewModelScope.launch {
+            try {
+                val info = updateChecker.fetch()
+                updateInfo.value = info
+                if (manual) messages.emit(if (info == null) "Vous avez déjà la dernière version." else "Version ${info.version} disponible.")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (manual) messages.emit("Impossible de vérifier les mises à jour. Vérifiez votre connexion Internet.")
+            }
+        }
+    }
 
     /** Messages (succès ou erreur) affichés dans la barre d'information. */
     val messages = MutableSharedFlow<String>(extraBufferCapacity = 16)

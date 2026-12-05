@@ -25,6 +25,7 @@ import java.io.File
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import mg.madagestion.BuildConfig
 import mg.madagestion.core.BusinessException
 import mg.madagestion.domain.accounting.MappingKey
 import mg.madagestion.ui.AppRestart
@@ -37,6 +38,7 @@ import mg.madagestion.ui.components.PrimaryButton
 import mg.madagestion.ui.components.SecondaryButton
 import mg.madagestion.ui.components.SectionTitle
 import mg.madagestion.ui.components.SurfaceCard
+import mg.madagestion.ui.components.UpdateCard
 import mg.madagestion.ui.format.parseDecimal
 import mg.madagestion.ui.navigation.Screen
 import mg.madagestion.ui.theme.Muted
@@ -48,6 +50,7 @@ fun SettingsScreen(vm: AppViewModel) {
     val accounts by vm.accounts.collectAsState()
     val mappings by vm.mappings.collectAsState()
     val audit by vm.audit.collectAsState()
+    val update by vm.updateInfo.collectAsState()
 
     var name by remember { mutableStateOf("") }
     var nif by remember { mutableStateOf("") }
@@ -178,6 +181,14 @@ fun SettingsScreen(vm: AppViewModel) {
         )
         SecondaryButton("Restaurer une sauvegarde…", { restorePicker.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth())
 
+        SectionTitle("Mises à jour")
+        Text(
+            "Version installée : ${BuildConfig.VERSION_NAME}. La vérification consulte la page des versions sur GitHub (Internet nécessaire).",
+            color = Muted, fontSize = 12.sp
+        )
+        update?.let { UpdateCard(it) }
+        SecondaryButton("Rechercher une mise à jour", { vm.checkForUpdate(true) }, Modifier.fillMaxWidth())
+
         SectionTitle("Journal d'audit")
         SecondaryButton(if (showAudit) "Masquer le journal" else "Afficher les 50 dernières actions", { showAudit = !showAudit }, Modifier.fillMaxWidth())
         if (showAudit) {
@@ -192,6 +203,6 @@ fun SettingsScreen(vm: AppViewModel) {
                 }
             }
         }
-        Text("MadaGestion 0.5.0 · Ne pas utiliser pour une tenue comptable réelle sans validation par un expert-comptable.", color = Muted, fontSize = 11.sp)
+        Text("MadaGestion ${BuildConfig.VERSION_NAME} · Ne pas utiliser pour une tenue comptable réelle sans validation par un expert-comptable.", color = Muted, fontSize = 11.sp)
     }
 }

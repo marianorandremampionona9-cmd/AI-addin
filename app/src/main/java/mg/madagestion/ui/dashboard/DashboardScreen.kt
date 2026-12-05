@@ -52,6 +52,7 @@ import mg.madagestion.domain.control.Severity
 import mg.madagestion.domain.report.DashboardStats
 import mg.madagestion.ui.AppViewModel
 import mg.madagestion.ui.components.AdBanner
+import mg.madagestion.ui.components.UpdateCard
 import mg.madagestion.ui.components.MetricTile
 import mg.madagestion.ui.components.PrimaryButton
 import mg.madagestion.ui.components.SecondaryButton
@@ -87,6 +88,8 @@ fun DashboardScreen(vm: AppViewModel) {
     val lateSuppliers = invoices.filter { it.kind == InvoiceKind.PURCHASE && (open[it.id] ?: BigDecimal.ZERO).signum() > 0 && it.dueDate.isBefore(today) }
     val drafts = invoices.count { it.status == DocStatus.DRAFT }
     val s = stats
+    val update by vm.updateInfo.collectAsState()
+    LaunchedEffect(Unit) { vm.checkForUpdate(false) }
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -99,6 +102,7 @@ fun DashboardScreen(vm: AppViewModel) {
                 Text("Voici l'état de votre activité en $year", color = Muted)
             }
         }
+        update?.let { u -> item { UpdateCard(u) } }
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = Navy),

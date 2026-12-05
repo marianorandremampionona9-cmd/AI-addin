@@ -14,8 +14,8 @@ android {
         applicationId = "mg.madagestion"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.5.0"
+        versionCode = 5
+        versionName = "0.5.1"
     }
 
     // Clé de test fixe : chaque APK de test peut s'installer par-dessus le précédent sans perdre les données.
