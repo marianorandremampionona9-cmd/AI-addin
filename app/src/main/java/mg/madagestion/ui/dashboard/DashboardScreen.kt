@@ -51,6 +51,7 @@ import mg.madagestion.domain.control.Control
 import mg.madagestion.domain.control.Severity
 import mg.madagestion.domain.report.DashboardStats
 import mg.madagestion.ui.AppViewModel
+import mg.madagestion.ui.components.AdBanner
 import mg.madagestion.ui.components.MetricTile
 import mg.madagestion.ui.components.PrimaryButton
 import mg.madagestion.ui.components.SecondaryButton
@@ -157,6 +158,9 @@ fun DashboardScreen(vm: AppViewModel) {
                 }
             }
         }
+
+        // Publicité (bandeau de test) : masquée tant qu'elle n'est pas chargée ou sans connexion
+        item { AdBanner() }
 
         // Saisies rapides
         item { Text("Saisie rapide", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Navy) }
