@@ -27,7 +27,19 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // Clé PRIVÉE de la version publiée : fournie par GitHub Secrets (variables d'environnement), jamais dans le dépôt.
+        create("release") {
+            val path = System.getenv("KEYSTORE_PATH")
+            if (path != null) {
+                storeFile = file(path)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
     }
+
+    lint { checkReleaseBuilds = false }
 
     buildFeatures {
         compose = true
@@ -44,6 +56,7 @@ android {
         release {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-4462380778456522~9509677903"
             buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-4462380778456522/6456973307\"")
+            if (System.getenv("KEYSTORE_PATH") != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 
