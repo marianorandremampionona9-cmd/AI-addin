@@ -86,6 +86,7 @@ fun AccountingScreen(vm: AppViewModel) {
         actions = {
             TextButton(onClick = { vm.nav.push(Screen.SituationInitiale) }) { Text("Ouverture", color = Teal, fontSize = 12.sp) }
             TextButton(onClick = { vm.nav.push(Screen.Rapports) }) { Text("Rapports", color = Teal, fontSize = 12.sp) }
+            TextButton(onClick = { vm.nav.push(Screen.Cloture) }) { Text("Clôture", color = Teal, fontSize = 12.sp) }
         },
         header = {
             TabsRow(listOf("Écritures", "Plan comptable", "Périodes"), tab) { tab = it }

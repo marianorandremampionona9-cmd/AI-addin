@@ -49,6 +49,8 @@ import mg.madagestion.domain.update.UpdateInfo
 import mg.madagestion.domain.accounting.Bootstrap
 import mg.madagestion.domain.accounting.MappingKey
 import mg.madagestion.domain.accounting.OpeningBalanceService
+import mg.madagestion.domain.closing.ClosingService
+import mg.madagestion.domain.closing.RegularizationService
 import mg.madagestion.domain.control.Controls
 import mg.madagestion.domain.invoicing.InvoiceService
 import mg.madagestion.domain.party.PartyAccountService
@@ -56,6 +58,7 @@ import mg.madagestion.domain.party.PartyOperationService
 import mg.madagestion.domain.payment.PaymentService
 import mg.madagestion.domain.report.FinancialWorkbook
 import mg.madagestion.domain.report.Reports
+import mg.madagestion.domain.stock.InventoryService
 import mg.madagestion.domain.stock.StockService
 import mg.madagestion.ui.navigation.Navigator
 
@@ -77,6 +80,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val reports = Reports(db, accounting)
     val financialWorkbook = FinancialWorkbook(db, reports, partyAccounts)
     val controls = Controls(db, accounting)
+    val inventory = InventoryService(db, accounting, stock)
+    val closing = ClosingService(db, accounting)
+    val regularization = RegularizationService(db, accounting)
 
     /** Assistant Gemini : lecture seule, facultatif, nécessite Internet. N'écrit jamais dans la base. */
     val assistant = AssistantService(app, db, reports, partyAccounts, controls)

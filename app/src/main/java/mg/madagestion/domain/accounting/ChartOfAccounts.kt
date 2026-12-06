@@ -32,6 +32,8 @@ object ChartOfAccounts {
         "409" to "Fournisseurs débiteurs (avances et acomptes versés)",
         "411" to "Clients",
         "419" to "Clients créditeurs (avances et acomptes reçus)",
+        "408" to "Fournisseurs, factures non parvenues",
+        "418" to "Clients, produits non encore facturés",
         "421" to "Personnel — rémunérations dues",
         "431" to "Organismes sociaux (CNaPS, OSTIE)",
         "4455" to "TVA à décaisser",
@@ -39,6 +41,8 @@ object ChartOfAccounts {
         "4457" to "TVA collectée",
         "447" to "Autres impôts, taxes et versements assimilés",
         "471" to "Compte d'attente",
+        "486" to "Charges constatées d'avance",
+        "487" to "Produits constatés d'avance",
         // Classe 5 — Trésorerie
         "512" to "Banques",
         "531" to "Caisse",

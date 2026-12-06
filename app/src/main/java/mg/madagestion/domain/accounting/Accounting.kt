@@ -317,7 +317,7 @@ class Accounting(private val db: AppDatabase) {
             reference = e.number ?: e.reference,
             label = "Contrepassation de ${e.number ?: ""} ${e.label}".trim(),
             lines = swapped,
-            sourceType = null,
+            sourceType = if (e.sourceType == EntrySource.CLOSING) EntrySource.CLOSING else null,
             sourceId = null,
             reversalOfId = e.id
         )

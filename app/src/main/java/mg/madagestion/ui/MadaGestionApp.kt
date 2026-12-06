@@ -44,6 +44,9 @@ import mg.madagestion.ui.assistant.AssistantScreen
 import mg.madagestion.ui.accounting.EntryDetailScreen
 import mg.madagestion.ui.accounting.EntryEditScreen
 import mg.madagestion.ui.accounting.OpeningBalanceScreen
+import mg.madagestion.ui.closing.ClosingScreen
+import mg.madagestion.ui.closing.InventoryScreen
+import mg.madagestion.ui.closing.RegularizationScreen
 import mg.madagestion.ui.control.ControlsScreen
 import mg.madagestion.ui.dashboard.DashboardScreen
 import mg.madagestion.ui.invoice.InvoiceDetailScreen
@@ -156,6 +159,9 @@ private fun ScreenHost(vm: AppViewModel, screen: Screen) {
         is Screen.TiersOperation -> PartyOperationScreen(vm, screen.thirdPartyId, screen.kind)
         Screen.Compta -> AccountingScreen(vm)
         Screen.SituationInitiale -> OpeningBalanceScreen(vm)
+        Screen.Cloture -> ClosingScreen(vm)
+        Screen.Inventaire -> InventoryScreen(vm)
+        Screen.Regularisations -> RegularizationScreen(vm)
         is Screen.EcritureEdit -> EntryEditScreen(vm, screen.id)
         is Screen.EcritureDetail -> EntryDetailScreen(vm, screen.id)
         Screen.Rapports -> ReportsScreen(vm)

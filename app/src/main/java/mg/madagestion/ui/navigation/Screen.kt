@@ -25,6 +25,9 @@ sealed interface Screen {
     data class TiersOperation(val thirdPartyId: String, val kind: PartyOperationKind) : Screen
     data object Compta : Screen
     data object SituationInitiale : Screen
+    data object Cloture : Screen
+    data object Inventaire : Screen
+    data object Regularisations : Screen
     data class EcritureEdit(val id: String?) : Screen
     data class EcritureDetail(val id: String) : Screen
     data object Rapports : Screen

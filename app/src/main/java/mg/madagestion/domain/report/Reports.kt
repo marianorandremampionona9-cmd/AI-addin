@@ -9,24 +9,27 @@ import mg.madagestion.data.model.Account
 import mg.madagestion.data.model.EntryLine
 import mg.madagestion.data.model.JournalEntry
 import mg.madagestion.domain.accounting.Accounting
+import mg.madagestion.domain.accounting.EntrySource
 import mg.madagestion.domain.accounting.MappingKey
 import mg.madagestion.domain.accounting.accountClass
 
 class Reports(private val db: AppDatabase, private val accounting: Accounting) {
 
-    private suspend fun posted(c: String, from: LocalDate?, to: LocalDate?): List<Pair<JournalEntry, EntryLine>> {
+    /** @param excludeClosing true = ignore les écritures de clôture d'exercice (pour calculer le résultat d'une année clôturée). */
+    private suspend fun posted(c: String, from: LocalDate?, to: LocalDate?, excludeClosing: Boolean = false): List<Pair<JournalEntry, EntryLine>> {
         val entries = db.entryDao().validated(c).associateBy { it.id }
         return db.entryDao().validatedLines(c).mapNotNull { l ->
             val e = entries[l.entryId] ?: return@mapNotNull null
+            if (excludeClosing && e.sourceType == EntrySource.CLOSING) return@mapNotNull null
             if (from != null && e.date.isBefore(from)) return@mapNotNull null
             if (to != null && e.date.isAfter(to)) return@mapNotNull null
             e to l
         }
     }
 
-    suspend fun trialBalance(c: String, from: LocalDate?, to: LocalDate?): List<BalanceRow> {
+    suspend fun trialBalance(c: String, from: LocalDate?, to: LocalDate?, excludeClosing: Boolean = false): List<BalanceRow> {
         val accounts = db.accountDao().list(c).associateBy { it.id }
-        return posted(c, from, to)
+        return posted(c, from, to, excludeClosing)
             .groupBy({ it.second.accountId }, { it.second })
             .mapNotNull { (accountId, ls) ->
                 accounts[accountId]?.let { BalanceRow(it, ls.sumBd { l -> l.debit }, ls.sumBd { l -> l.credit }) }
@@ -90,7 +93,7 @@ class Reports(private val db: AppDatabase, private val accounting: Accounting) {
     }
 
     suspend fun result(c: String, from: LocalDate?, to: LocalDate?): ResultReport {
-        val rows = trialBalance(c, from, to)
+        val rows = trialBalance(c, from, to, excludeClosing = true)
         val revenues = rows.filter { it.account.accountClass() == '7' }
         val expenses = rows.filter { it.account.accountClass() == '6' }
         return ResultReport(
@@ -108,7 +111,9 @@ class Reports(private val db: AppDatabase, private val accounting: Accounting) {
         val liabilities = mutableListOf<Pair<Account, BigDecimal>>()
         for (r in rows) {
             val cls = r.account.accountClass()
-            if (cls in '1'..'5') {
+            if (cls == '1') {
+                if (r.net.signum() != 0) liabilities += r.account to r.net.negate()
+            } else if (cls in '2'..'5') {
                 if (r.net.signum() > 0) assets += r.account to r.net
                 else if (r.net.signum() < 0) liabilities += r.account to r.net.negate()
             }
@@ -119,7 +124,7 @@ class Reports(private val db: AppDatabase, private val accounting: Accounting) {
     }
 
     suspend fun dashboard(c: String, year: Int): DashboardStats {
-        val yearRows = trialBalance(c, LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31))
+        val yearRows = trialBalance(c, LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31), excludeClosing = true)
         val revenue = yearRows.filter { it.account.code.startsWith("70") }.sumBd { it.credit.subtract(it.debit) }
         val result = yearRows.filter { it.account.accountClass() == '7' }.sumBd { it.credit.subtract(it.debit) }
             .subtract(yearRows.filter { it.account.accountClass() == '6' }.sumBd { it.debit.subtract(it.credit) })
