@@ -68,13 +68,13 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/madagestion-release.jks"
           echo "KEYSTORE_PATH=$RUNNER_TEMP/madagestion-release.jks" >> "$GITHUB_ENV"
 
-      - name: Compiler l'APK release (signé, vraies pubs)
+      - name: Compiler l'APK et le bundle AAB release (signés, vraies pubs)
         if: github.event_name != 'pull_request'
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleRelease --stacktrace
+        run: gradle assembleRelease bundleRelease --stacktrace
 
       - name: Nommer les APK avec la version
         id: apk
@@ -86,6 +86,9 @@ jobs:
             cp app/build/outputs/apk/release/app-release.apk "dist/release/MadaGestion-${VERSION}.apk"
             APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
             "$APKSIGNER" verify --print-certs "dist/release/MadaGestion-${VERSION}.apk" | grep -i "SHA-256" || true
+          fi
+          if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
+            cp app/build/outputs/bundle/release/app-release.aab "dist/release/MadaGestion-${VERSION}.aab"
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
@@ -103,6 +106,15 @@ jobs:
         with:
           name: MadaGestion-${{ steps.apk.outputs.version }}-release-apk
           path: dist/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publier le bundle AAB (pour le Play Store)
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MadaGestion-${{ steps.apk.outputs.version }}-release-aab
+          path: dist/release/*.aab
           if-no-files-found: error
           retention-days: 30
 
