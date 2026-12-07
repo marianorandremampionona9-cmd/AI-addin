@@ -90,10 +90,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val updateChecker = UpdateChecker(app)
 
     /** Version plus récente disponible sur GitHub, ou null. */
-    val updateInfo = kotlinx.coroutines.flow.MutableStateFlow<UpdateInfo?>(updateChecker.cached())
+    val updateInfo = kotlinx.coroutines.flow.MutableStateFlow<UpdateInfo?>(
+        if (mg.madagestion.BuildConfig.GITHUB_UPDATES) updateChecker.cached() else null
+    )
 
     /** Vérifie les mises à jour : automatiquement au plus toutes les 12 h, ou à la demande ([manual]). */
     fun checkForUpdate(manual: Boolean) {
+        // Version Play Store : Google Play gère les mises à jour, on ne consulte pas GitHub.
+        if (!mg.madagestion.BuildConfig.GITHUB_UPDATES) return
         if (!manual && !updateChecker.isDue()) return
         viewModelScope.launch {
             try {

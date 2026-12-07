@@ -182,12 +182,19 @@ fun SettingsScreen(vm: AppViewModel) {
         SecondaryButton("Restaurer une sauvegarde…", { restorePicker.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth())
 
         SectionTitle("Mises à jour")
-        Text(
-            "Version installée : ${BuildConfig.VERSION_NAME}. La vérification consulte la page des versions sur GitHub (Internet nécessaire).",
-            color = Muted, fontSize = 12.sp
-        )
-        update?.let { UpdateCard(it) }
-        SecondaryButton("Rechercher une mise à jour", { vm.checkForUpdate(true) }, Modifier.fillMaxWidth())
+        if (BuildConfig.GITHUB_UPDATES) {
+            Text(
+                "Version installée : ${BuildConfig.VERSION_NAME}. La vérification consulte la page des versions sur GitHub (Internet nécessaire).",
+                color = Muted, fontSize = 12.sp
+            )
+            update?.let { UpdateCard(it) }
+            SecondaryButton("Rechercher une mise à jour", { vm.checkForUpdate(true) }, Modifier.fillMaxWidth())
+        } else {
+            Text(
+                "Version installée : ${BuildConfig.VERSION_NAME}. Les mises à jour sont gérées par Google Play.",
+                color = Muted, fontSize = 12.sp
+            )
+        }
 
         SectionTitle("Journal d'audit")
         SecondaryButton(if (showAudit) "Masquer le journal" else "Afficher les 50 dernières actions", { showAudit = !showAudit }, Modifier.fillMaxWidth())

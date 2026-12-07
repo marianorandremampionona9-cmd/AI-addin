@@ -6,6 +6,10 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+// Bundle pour le Play Store : gradle bundleRelease -PplayStore=true. Google Play gère alors seul les mises à jour,
+// donc l'application ne consulte pas GitHub (règle de Google Play sur les mises à jour).
+val playStore = providers.gradleProperty("playStore").orNull == "true"
+
 android {
     namespace = "mg.madagestion"
     compileSdk = 35
@@ -14,8 +18,8 @@ android {
         applicationId = "mg.madagestion"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.5.1"
+        versionCode = 6
+        versionName = "0.6.0"
     }
 
     // Clé de test fixe : chaque APK de test peut s'installer par-dessus le précédent sans perdre les données.
@@ -52,10 +56,12 @@ android {
         debug {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
+            buildConfigField("boolean", "GITHUB_UPDATES", "true")
         }
         release {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-4462380778456522~9509677903"
             buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-4462380778456522/6456973307\"")
+            buildConfigField("boolean", "GITHUB_UPDATES", (!playStore).toString())
             if (System.getenv("KEYSTORE_PATH") != null) signingConfig = signingConfigs.getByName("release")
         }
     }
