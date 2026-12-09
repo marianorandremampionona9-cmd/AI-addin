@@ -57,11 +57,14 @@ android {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
             buildConfigField("boolean", "GITHUB_UPDATES", "true")
+            buildConfigField("boolean", "ASSISTANT_ENABLED", "true")
         }
         release {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-4462380778456522~9509677903"
             buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-4462380778456522/6456973307\"")
             buildConfigField("boolean", "GITHUB_UPDATES", (!playStore).toString())
+            // Assistant IA : retiré de la version Play Store tant que le serveur n'est pas prêt.
+            buildConfigField("boolean", "ASSISTANT_ENABLED", (!playStore).toString())
             if (System.getenv("KEYSTORE_PATH") != null) signingConfig = signingConfigs.getByName("release")
         }
     }

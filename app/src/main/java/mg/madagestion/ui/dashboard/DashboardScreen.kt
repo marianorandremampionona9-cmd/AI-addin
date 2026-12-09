@@ -188,7 +188,9 @@ fun DashboardScreen(vm: AppViewModel) {
         item { ModuleCard("Stocks", "Articles, CUMP et mouvements", Icons.Default.Inventory) { vm.nav.push(Screen.Stocks) } }
         item { ModuleCard("Clients et fournisseurs", "Comptes, frais, ristournes et soldes", Icons.Default.People) { vm.nav.push(Screen.Tiers(ThirdPartyType.CUSTOMER)) } }
         item { ModuleCard("Rapports", "Balance, grand livre, résultat, bilan, export Excel", Icons.Default.BarChart) { vm.nav.push(Screen.Rapports) } }
-        item { ModuleCard("Assistant", "Poser une question sur vos chiffres (nécessite Internet)", Icons.Default.AutoAwesome) { vm.nav.push(Screen.Assistant) } }
+        if (mg.madagestion.BuildConfig.ASSISTANT_ENABLED) {
+            item { ModuleCard("Assistant", "Poser une question sur vos chiffres (nécessite Internet)", Icons.Default.AutoAwesome) { vm.nav.push(Screen.Assistant) } }
+        }
         item { ModuleCard("Situation initiale", "Bilan d'ouverture de l'entreprise", Icons.Default.AccountBalance) { vm.nav.push(Screen.SituationInitiale) } }
     }
 }
